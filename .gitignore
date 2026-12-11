@@ -1,0 +1,14 @@
+target/
+.classpath
+.project
+.settings/
+bin/
+*.class
+*.log
+.idea/
+.vscode/
+
+# configuração local / segredos
+application.properties
+config.properties
+.env
