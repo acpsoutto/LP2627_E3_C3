@@ -5,10 +5,10 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>com.upt.lp</groupId>
-  <artifactId>objetosperdidos-client</artifactId>
+  <artifactId>LP2627_E3_C3</artifactId>
   <version>0.0.1-SNAPSHOT</version>
   
-  <name>objetos-perdidos-client</name>
+  <name>LP2627_E3_C3</name>
   <description>Cliente JavaFX de Objetos Perdidos - Equipa 3</description>
 
   <properties>
