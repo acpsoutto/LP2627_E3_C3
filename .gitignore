@@ -12,3 +12,6 @@ bin/
 application.properties
 config.properties
 .env
+
+.metadata/
+RemoteSystemsTempFiles/
