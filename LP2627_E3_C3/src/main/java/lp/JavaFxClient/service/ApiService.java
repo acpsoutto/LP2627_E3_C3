@@ -1,19 +1,5 @@
 package lp.JavaFxClient.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import lp.JavaFxClient.dto.AnuncioDTO;
-import lp.JavaFxClient.dto.UtilizadorDTO.*;
-import lp.JavaFxClient.dto.ChatDTO;
-import lp.JavaFxClient.dto.DenunciaDTO;
-import lp.JavaFxClient.dto.EstadoDTO;
-import lp.JavaFxClient.dto.MensagemDTO;
-import lp.JavaFxClient.dto.UtilizadorDTO;
-
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.URI;
@@ -27,6 +13,26 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.StringJoiner;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+
+import lp.JavaFxClient.dto.AnuncioDTO;
+import lp.JavaFxClient.dto.ChatDTO;
+import lp.JavaFxClient.dto.DadosUtilizadorDTO;
+import lp.JavaFxClient.dto.DenunciaDTO;
+import lp.JavaFxClient.dto.Estado;
+import lp.JavaFxClient.dto.EstatisticaDTO;
+import lp.JavaFxClient.dto.LoginDTO;
+import lp.JavaFxClient.dto.MensagemDTO;
+import lp.JavaFxClient.dto.NovaDenunciaDTO;
+import lp.JavaFxClient.dto.NovaMensagemDTO;
+import lp.JavaFxClient.dto.NovoAnuncioDTO;
+import lp.JavaFxClient.dto.UtilizadorDTO;
 
 public final class ApiService {
     private static final String UTILIZADORES = "/api/utilizadores";
@@ -52,11 +58,11 @@ public final class ApiService {
         this.baseUrl = uri.toString().replaceAll("/+$", "");
     }
 
-    public UtilizadorDTO entrar(UtilizadorDTO.Login dados) throws IOException, InterruptedException {
+    public UtilizadorDTO entrar(LoginDTO dados) throws IOException, InterruptedException {
         return ler(pedir("POST", UTILIZADORES + "/login", dados, 200), UtilizadorDTO.class);
     }
 
-    public UtilizadorDTO registar(UtilizadorDTO.Dados dados) throws IOException, InterruptedException {
+    public UtilizadorDTO registar(DadosUtilizadorDTO dados) throws IOException, InterruptedException {
         return ler(pedir("POST", UTILIZADORES, dados, 201), UtilizadorDTO.class);
     }
 
@@ -64,7 +70,7 @@ public final class ApiService {
         return obter(UTILIZADORES + "/" + id, UtilizadorDTO.class);
     }
 
-    public UtilizadorDTO editarPerfil(int id, UtilizadorDTO.Dados dados) throws IOException, InterruptedException {
+    public UtilizadorDTO editarPerfil(int id, DadosUtilizadorDTO dados) throws IOException, InterruptedException {
         return ler(pedir("PUT", UTILIZADORES + "/" + id, dados, 200), UtilizadorDTO.class);
     }
 
@@ -86,7 +92,7 @@ public final class ApiService {
         return obter(ANUNCIOS + "/" + id, AnuncioDTO.class);
     }
 
-    public AnuncioDTO publicar(AnuncioDTO dados) throws IOException, InterruptedException {
+    public AnuncioDTO publicar(NovoAnuncioDTO dados) throws IOException, InterruptedException {
         return ler(pedir("POST", ANUNCIOS, dados, 201), AnuncioDTO.class);
     }
 
@@ -111,11 +117,11 @@ public final class ApiService {
         return listar(CHATS + "/" + chatId + "/mensagens" + query("utilizadorId", utilizadorId), MensagemDTO.class);
     }
 
-    public MensagemDTO enviar(int chatId, MensagemDTO.Nova mensagem) throws IOException, InterruptedException {
+    public MensagemDTO enviar(int chatId, NovaMensagemDTO mensagem) throws IOException, InterruptedException {
         return ler(pedir("POST", CHATS + "/" + chatId + "/mensagens", mensagem, 201), MensagemDTO.class);
     }
 
-    public DenunciaDTO denunciar(DenunciaDTO.Nova dados) throws IOException, InterruptedException {
+    public DenunciaDTO denunciar(NovaDenunciaDTO dados) throws IOException, InterruptedException {
         return ler(pedir("POST", DENUNCIAS, dados, 201), DenunciaDTO.class);
     }
 
@@ -132,7 +138,7 @@ public final class ApiService {
         return listar(DENUNCIAS + "/chats-pendentes" + query("gestorId", gestorId), ChatDTO.class);
     }
 
-    public DenunciaDTO resolverDenuncia(int id, int gestorId, EstadoDTO estado) throws IOException, InterruptedException {
+    public DenunciaDTO resolverDenuncia(int id, int gestorId, Estado estado) throws IOException, InterruptedException {
         return ler(pedir("PATCH", DENUNCIAS + "/" + id + "/resolver"
                 + query("gestorId", gestorId, "estado", nome(estado)), null, 200), DenunciaDTO.class);
     }
@@ -142,10 +148,10 @@ public final class ApiService {
                 + query("gestorId", gestorId), null, 200), UtilizadorDTO.class);
     }
 
-    public JsonNode estatisticas(int gestorId, LocalDate inicio, LocalDate fim)
+    public EstatisticaDTO estatisticas(int gestorId, LocalDate inicio, LocalDate fim)
             throws IOException, InterruptedException {
         return obter("/api/estatisticas" + query("gestorId", gestorId, "inicio", inicio, "fim", fim),
-                JsonNode.class);
+                EstatisticaDTO.class);
     }
 
     private <T> T obter(String caminho, Class<T> tipo) throws IOException, InterruptedException {
