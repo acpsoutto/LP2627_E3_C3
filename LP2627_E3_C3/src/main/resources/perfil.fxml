@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="lp.JavaFxClient.controllers.PerfilController" spacing="14" styleClass="pagina">
+    <VBox fx:id="conteudo" spacing="14">
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label text="O meu perfil" styleClass="titulo"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Atualizar" onAction="#onAtualizar"/>
+            <Button fx:id="editarBotao" text="Editar perfil" onAction="#onEditar" styleClass="primario"/>
+        </HBox>
+        <VBox spacing="14" maxWidth="570" styleClass="cartao">
+            <VBox spacing="3">
+                <Label text="Nome" styleClass="legenda"/>
+                <Label fx:id="nome" wrapText="true" styleClass="titulo-cartao"/>
+            </VBox>
+            <VBox spacing="3">
+                <Label text="Email" styleClass="legenda"/>
+                <Label fx:id="email" wrapText="true"/>
+            </VBox>
+            <VBox spacing="3">
+                <Label text="Tipo de conta" styleClass="legenda"/>
+                <Label fx:id="tipo"/>
+            </VBox>
+        </VBox>
+    </VBox>
+    <Label fx:id="estadoPedido" wrapText="true" maxWidth="Infinity" styleClass="estado-pedido"/>
+</VBox>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="lp.JavaFxClient.controllers.UtilizadoresController" spacing="8" styleClass="pagina">
+    <VBox fx:id="conteudo" spacing="14" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label text="Utilizadores" styleClass="titulo"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Atualizar" onAction="#onAtualizar"/>
+            <Button fx:id="banirBotao" text="Banir utilizador" onAction="#onBanir" styleClass="perigo"/>
+        </HBox>
+        <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="idColuna" text="ID" prefWidth="80"/>
+                <TableColumn fx:id="nomeColuna" text="Nome" prefWidth="265"/>
+                <TableColumn fx:id="emailColuna" text="Email" prefWidth="290"/>
+                <TableColumn fx:id="tipoColuna" text="Tipo de conta" prefWidth="180"/>
+            </columns>
+        </TableView>
+    </VBox>
+    <Label fx:id="estadoPedido" wrapText="true" maxWidth="Infinity" styleClass="estado-pedido"/>
+</VBox>
