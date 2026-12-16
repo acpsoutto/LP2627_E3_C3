@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="lp.JavaFxClient.controllers.EstatisticasController" spacing="8" styleClass="pagina">
+    <VBox fx:id="conteudo" spacing="14">
+        <Label text="Estatísticas" styleClass="titulo"/>
+        <HBox spacing="8" alignment="CENTER_LEFT" styleClass="barra-filtros">
+            <Label text="De" styleClass="rotulo"/>
+            <DatePicker fx:id="inicio" editable="false" accessibleText="Data de início" prefWidth="155"/>
+            <Label text="Até" styleClass="rotulo"/>
+            <DatePicker fx:id="fim" editable="false" accessibleText="Data de fim" prefWidth="155"/>
+            <Button fx:id="estatisticasAtualizarBotao" text="Consultar" onAction="#onAtualizar" styleClass="primario"/>
+            <Button text="Período predefinido" onAction="#onLimpar"/>
+        </HBox>
+        <Label fx:id="intervalo" text="Período predefinido de 30 dias" styleClass="legenda"/>
+        <GridPane hgap="12" vgap="12">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="33.33" fillWidth="true"/>
+                <ColumnConstraints percentWidth="33.33" fillWidth="true"/>
+                <ColumnConstraints percentWidth="33.34" fillWidth="true"/>
+            </columnConstraints>
+            <VBox spacing="4" styleClass="cartao">
+                <Label text="Objetos perdidos" styleClass="rotulo"/>
+                <Label fx:id="perdidos" text="—" styleClass="indicador"/>
+            </VBox>
+            <VBox spacing="4" styleClass="cartao" GridPane.columnIndex="1">
+                <Label text="Objetos encontrados" styleClass="rotulo"/>
+                <Label fx:id="encontrados" text="—" styleClass="indicador"/>
+            </VBox>
+            <VBox spacing="4" styleClass="cartao" GridPane.columnIndex="2">
+                <Label text="Perdidos resolvidos" styleClass="rotulo"/>
+                <Label fx:id="resolvidos" text="—" styleClass="indicador"/>
+            </VBox>
+            <VBox spacing="4" styleClass="cartao" GridPane.rowIndex="1">
+                <Label text="Denúncias registadas" styleClass="rotulo"/>
+                <Label fx:id="denuncias" text="—" styleClass="indicador"/>
+            </VBox>
+            <VBox spacing="4" styleClass="cartao" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label text="Denúncias aceites" styleClass="rotulo"/>
+                <Label fx:id="aceites" text="—" styleClass="indicador"/>
+            </VBox>
+            <VBox spacing="4" styleClass="cartao" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                <Label text="Utilizadores banidos (total)" styleClass="rotulo"/>
+                <Label fx:id="banidos" text="—" styleClass="indicador"/>
+            </VBox>
+            <VBox spacing="4" styleClass="cartao" GridPane.rowIndex="2">
+                <Label text="Categoria mais perdida" styleClass="rotulo"/>
+                <Label fx:id="categoriaPerdida" text="—" wrapText="true" styleClass="titulo-cartao"/>
+            </VBox>
+            <VBox spacing="4" styleClass="cartao" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                <Label text="Categoria mais encontrada" styleClass="rotulo"/>
+                <Label fx:id="categoriaEncontrada" text="—" wrapText="true" styleClass="titulo-cartao"/>
+            </VBox>
+        </GridPane>
+    </VBox>
+    <Label fx:id="estadoPedido" wrapText="true" maxWidth="Infinity" styleClass="estado-pedido"/>
+</VBox>
