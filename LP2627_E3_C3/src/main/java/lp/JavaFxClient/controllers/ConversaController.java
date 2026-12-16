@@ -1,7 +1,9 @@
 package lp.JavaFxClient.controllers;
 
-import java.util.Objects;
-
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDateTime;
+import javafx.scene.control.Alert;
+import javafx.concurrent.Task;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -14,20 +16,19 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import lp.JavaFxClient.dto.AnuncioDTO;
-import lp.JavaFxClient.dto.ChatDTO;
-import lp.JavaFxClient.dto.DenunciaDTO;
-import lp.JavaFxClient.dto.EstadoDTO;
-import lp.JavaFxClient.dto.MensagemDTO;
+import lp.JavaFxClient.dto.*;
 import lp.JavaFxClient.service.ApiService;
 
 import java.util.List;
 import java.util.Objects;
 
-public class ConversaController extends VistaController {
+public class ConversaController {
+	 @FXML 
+	 private Label estadoPedido;
+	 private ApiService api;
 
-	 private static final String COMANDO_RESOLUCAO = "Este anuncio ficou resolvido";
-
+	private static final String COMANDO_RESOLUCAO = "Este anuncio ficou resolvido";
+	 
 	@FXML
 	private SplitPane painelPrincipal;
     @FXML 
@@ -77,7 +78,6 @@ public class ConversaController extends VistaController {
 
     @FXML
     private void initialize() {
-    	painelPrincipal.disableProperty().bind(ocupadoProperty());
         compositor.disableProperty().bind(podeEscrever.not());
         btnDenuncia.disableProperty().bind(podeEscrever.not());
         btnResolver.disableProperty().bind(podeResolver.not());
@@ -158,26 +158,45 @@ public class ConversaController extends VistaController {
     	Integer anterior = chatSelecionado == null ? null : chatSelecionado.id();
     	Integer id = pedido == null ? anterior : pedido;
 
-        pedir(() -> leitura ? api.chatsParaAnalise(utilizadorId) :
-        	api.meusChats(utilizadorId), chats -> {
-                ChatDTO escolhido = id == null
+        if (painelPrincipal.isDisable()) return;
+        Task<List<ChatDTO>> tarefa = new Task<>() {
+            @Override
+            protected List<ChatDTO> call() throws Exception {
+                return leitura ? api.chatsParaAnalise(utilizadorId) : api.meusChats(utilizadorId);
+            }
+        };
+        tarefa.setOnSucceeded(evento -> {
+        painelPrincipal.setDisable(false);
+        informar("");
+        List<ChatDTO> chats = tarefa.getValue();
+        ChatDTO escolhido = id == null
                 		? chats.stream().findFirst().orElse(null)
                 		: chats.stream().filter(chat -> Objects.equals(chat.id(), id)).findFirst().orElse(null);
-                aAtualizarLista = true;
-                listaChat.getItems().setAll(chats);
-                if (escolhido == null) {
-                    listaChat.getSelectionModel().clearSelection();
-                } else {
-                    listaChat.getSelectionModel().select(escolhido);
-                }
-                aAtualizarLista = false;
-                chatPorAbrir = null;
-                selecionarChat(escolhido);
-                if (pedido != null && escolhido == null) {
-                    informar("A conversa criada já não está na lista de conversas ativas.");
-                }
-            });
+        aAtualizarLista = true;
+        listaChat.getItems().setAll(chats);
+        if (escolhido == null) {
+        	listaChat.getSelectionModel().clearSelection();
+        } else {
+        	listaChat.getSelectionModel().select(escolhido);
         }
+        aAtualizarLista = false;
+        chatPorAbrir = null;
+        selecionarChat(escolhido);
+        if (pedido != null && escolhido == null) {
+        	informar("A conversa criada já não está na lista de conversas ativas.");
+        }
+        });
+        tarefa.setOnFailed(evento -> {
+            painelPrincipal.setDisable(false);
+            erro(tarefa.getException().getMessage());
+        });
+
+        painelPrincipal.setDisable(true);
+        informar("A comunicar com a API…");
+        Thread worker = new Thread(tarefa, "chatsParaAnalise");
+        worker.setDaemon(true);
+        worker.start();
+    }
 
 
     private void selecionarChat(ChatDTO chat) {
@@ -207,13 +226,23 @@ public class ConversaController extends VistaController {
     }
 
     private void carregarMensagens(ChatDTO chat) {
-        pedir(() -> new Historico(leitura ? null : api.anuncio(chat.anuncioId()),
-                api.mensagens(chat.id(), utilizadorId)), resultado -> {
+    	if (painelPrincipal.isDisable()) return;
+        Task<Historico> tarefa = new Task<>() {
+            @Override
+            protected Historico call() throws Exception {
+                return new Historico(leitura ? null : api.anuncio(chat.anuncioId()), api.mensagens(chat.id(), utilizadorId));
+            }
+        };
+
+        tarefa.setOnSucceeded(evento -> {
+            painelPrincipal.setDisable(false);
+            informar("");
+            Historico resultado = tarefa.getValue();
             if (resultado.anuncio() != null) {
                 AnuncioDTO anuncio = resultado.anuncio();
                 tituloConversa.setText(anuncio.titulo());
                 contexto.setText("Anúncio #" + chat.anuncioId() + " · " + anuncio.estado());
-                boolean pendente = anuncio.estado() == EstadoDTO.PENDENTE;
+                boolean pendente = anuncio.estado() == Estado.PENDENTE;
                 podeEscrever.set(pendente);
                 podeResolver.set(pendente && anuncio.publicadorId() == utilizadorId);
             }
@@ -221,12 +250,26 @@ public class ConversaController extends VistaController {
             listaMensagem.getItems().setAll(resultado.mensagens());
             irParaUltimaMensagem();
         });
-    }
+        tarefa.setOnFailed(evento -> {
+            painelPrincipal.setDisable(false);
+            erro(tarefa.getException().getMessage());
+        });
 
+        painelPrincipal.setDisable(true);
+        informar("A comunicar com a API…");
+        Thread worker = new Thread(tarefa, "anuncio");
+        worker.setDaemon(true);
+        worker.start();
+    }
+    
     @FXML
     private void onEnviar() {
             if (podeEscrever.get()) {
-                validar(() -> enviar(textoObrigatorio(mensagemEspaco.getText(), "a mensagem", 500)));
+            	try {
+                    enviar(textoObrigatorio(mensagemEspaco.getText(), "a mensagem", 500));
+                } catch (IllegalArgumentException e) {
+                    erro(e.getMessage());
+                }
             }
     }
 
@@ -241,8 +284,19 @@ public class ConversaController extends VistaController {
     private void enviar(String texto) {
         ChatDTO chat = chatSelecionado;
         boolean resolve = podeResolver.get() && COMANDO_RESOLUCAO.equalsIgnoreCase(texto);
-        MensagemDTO.Nova nova = new MensagemDTO.Nova(utilizadorId, texto);
-        pedir(() -> api.enviar(chat.id(), nova), enviada -> {
+        NovaMensagemDTO nova = new NovaMensagemDTO(utilizadorId, texto);
+        if (painelPrincipal.isDisable()) return;
+        Task<MensagemDTO> tarefa = new Task<>() {
+            @Override
+            protected MensagemDTO call() throws Exception {
+                return api.enviar(chat.id(), nova);
+            }
+        };
+
+        tarefa.setOnSucceeded(evento -> {
+            painelPrincipal.setDisable(false);
+            informar("");
+            MensagemDTO enviada = tarefa.getValue();
             listaMensagem.getItems().add(enviada);
             mensagemEspaco.clear();
             irParaUltimaMensagem();
@@ -253,6 +307,16 @@ public class ConversaController extends VistaController {
                 informar("Anúncio marcado como resolvido.");
             }
         });
+        tarefa.setOnFailed(evento -> {
+            painelPrincipal.setDisable(false);
+            erro(tarefa.getException().getMessage());
+        });
+
+        painelPrincipal.setDisable(true);
+        informar("A comunicar com a API…");
+        Thread worker = new Thread(tarefa, "enviar");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     @FXML
@@ -269,22 +333,79 @@ public class ConversaController extends VistaController {
         ((Button) dialogo.getDialogPane().lookupButton(ButtonType.OK)).setText("Denunciar");
         ((Button) dialogo.getDialogPane().lookupButton(ButtonType.CANCEL)).setText("Cancelar");
         dialogo.showAndWait().ifPresent(motivo -> {motivoRascunho = motivo;
-            validar(() -> {
+        try {
+            String justificacao = textoObrigatorio(motivo,"o motivo",255);
+            NovaDenunciaDTO dados = new NovaDenunciaDTO(utilizadorId, chatId, justificacao);
 
-                String justificacao = textoObrigatorio(motivo,"o motivo",255);
-                DenunciaDTO.Nova dados = new DenunciaDTO.Nova(utilizadorId, chatId, justificacao);
-                
-                pedir(() -> api.denunciar(dados), enviada -> {
-                	motivoRascunho = "";
-                	informar("Denúncia enviada.");
-                });
+            if (painelPrincipal.isDisable()) return;
+            Task<DenunciaDTO> tarefa = new Task<>() {
+                @Override
+                protected DenunciaDTO call() throws Exception {
+                    return api.denunciar(dados);
+                }
+            };
+
+            tarefa.setOnSucceeded(evento -> {
+                painelPrincipal.setDisable(false);
+                informar("");
+                DenunciaDTO enviada = tarefa.getValue();
+                motivoRascunho = "";
+                informar("Denúncia enviada.");
             });
-        });
-    }
+            tarefa.setOnFailed(evento -> {
+                painelPrincipal.setDisable(false);
+                erro(tarefa.getException().getMessage());
+            });
+
+            painelPrincipal.setDisable(true);
+            informar("A comunicar com a API…");
+            Thread worker = new Thread(tarefa, "denunciar");
+            worker.setDaemon(true);
+            worker.start();
+        } catch (IllegalArgumentException e) {
+            erro(e.getMessage());
+        }
+    });
+}
 
     private void irParaUltimaMensagem() {
         if (!listaMensagem.getItems().isEmpty()) {
             listaMensagem.scrollTo(listaMensagem.getItems().size() - 1);
         }
+    }
+    
+    private void informar(String texto) {
+        estadoPedido.getStyleClass().remove("erro");
+        estadoPedido.setText(texto);
+    }
+
+    private void erro(String texto) {
+        informar(texto == null ? "O pedido falhou." : texto);
+        estadoPedido.getStyleClass().add("erro");
+    }
+
+    private boolean confirmar(String titulo, String texto) {
+        Alert dialogo = new Alert(Alert.AlertType.CONFIRMATION, texto, ButtonType.OK, ButtonType.CANCEL);
+        dialogo.initOwner(estadoPedido.getScene().getWindow());
+        dialogo.setTitle("Achados e Perdidos");
+        dialogo.setHeaderText(titulo);
+        ((Button) dialogo.getDialogPane().lookupButton(ButtonType.OK)).setText("Confirmar");
+        ((Button) dialogo.getDialogPane().lookupButton(ButtonType.CANCEL)).setText("Cancelar");
+        return dialogo.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
+
+    private static String textoObrigatorio(String entrada, String campo, int maximo) {
+        String texto = entrada.strip();
+        if (texto.isEmpty()) {
+            throw new IllegalArgumentException("Preencha " + campo + ".");
+        }
+        if (texto.length() > maximo) {
+            throw new IllegalArgumentException("O campo " + campo + " aceita até " + maximo + " caracteres.");
+        }
+        return texto;
+    }
+
+    private static String dataHora(LocalDateTime valor) {
+        return valor == null ? "—" : DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm").format(valor);
     }
 }
