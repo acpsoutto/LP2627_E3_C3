@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox styleClass="login" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.upt.lp.achados.controller.LoginController">
+    <children>
+        <VBox alignment="CENTER_LEFT" minWidth="300" prefWidth="360" spacing="16" styleClass="login-marca">
+            <Label styleClass="login-titulo" text="Objetos Perdidos" wrapText="true" />
+            <Label styleClass="login-descricao" text="Publique um anúncio ou contacte quem encontrou o seu pertence." wrapText="true" />
+        </VBox>
+        <VBox alignment="CENTER_LEFT" spacing="14" styleClass="login-painel" HBox.hgrow="ALWAYS">
+            <VBox fx:id="formulario" spacing="14">
+                <Label styleClass="titulo" text="Iniciar sessão" />
+                <VBox spacing="6">
+                    <Label labelFor="${email}" styleClass="rotulo" text="Email" />
+                    <TextField fx:id="email" onAction="#onEntrar" promptText="nome@exemplo.pt" />
+                </VBox>
+                <VBox spacing="6">
+                    <Label labelFor="${password}" styleClass="rotulo" text="Palavra-passe" />
+                    <PasswordField fx:id="password" onAction="#onEntrar" />
+                </VBox>
+                <Button fx:id="entrarBotao" defaultButton="true" maxWidth="Infinity" onAction="#onEntrar" styleClass="primario" text="Entrar" />
+                <Button fx:id="registarBotao" maxWidth="Infinity" onAction="#onRegistar" text="Criar conta" />
+            </VBox>
+            <Label fx:id="estadoPedido" maxWidth="Infinity" minHeight="44" styleClass="estado-pedido" wrapText="true" />
+        </VBox>
+    </children>
+</HBox>
