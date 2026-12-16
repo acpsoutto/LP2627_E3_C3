@@ -99,7 +99,7 @@ public class ContaController {
     private void onCancelar() {
         ((Stage) estadoPedido.getScene().getWindow()).close();
     }
-    boolean emPedido() {
+    public boolean emPedido() {
         return formulario.isDisable();
     }
 
