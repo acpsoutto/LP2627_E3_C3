@@ -1,4 +1,4 @@
-package lp.javafxclient.controller;
+package lp.JavaFxClient.controllers;
 
 import java.util.regex.Pattern;
 

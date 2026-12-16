@@ -1,18 +1,22 @@
 package lp.JavaFxClient.controllers;
 
+import java.time.LocalDate;
+import java.util.Objects;
+
+import java.time.format.DateTimeFormatter;
+import javafx.concurrent.Task;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import lp.JavaFxClient.dto.AnuncioDTO.Categoria;
+import lp.JavaFxClient.dto.Categoria;
 import lp.JavaFxClient.dto.EstatisticaDTO;
 import lp.JavaFxClient.service.ApiService;
 
-import java.time.LocalDate;
-import java.util.Objects;
-
 public class EstatisticasController extends VistaController {
-	
+	@FXML private Label estadoPedido;
+    private ApiService api;
 	@FXML 
 	private VBox conteudo;
     @FXML 
@@ -40,11 +44,6 @@ public class EstatisticasController extends VistaController {
     
     private int gestorId;
 
-    @FXML
-    private void initialize() {
-        conteudo.disableProperty().bind(ocupadoProperty());
-    }
-
     void configurar(ApiService api, int gestorId) {
         this.api = api;
         this.gestorId = gestorId;
@@ -59,7 +58,29 @@ public class EstatisticasController extends VistaController {
             erro("A data de início deve ser igual ou anterior à data de fim.");
             return;
         }
-        pedir(() -> api.estatisticas(gestorId, desde, ate), this::mostrar);
+        if (conteudo.isDisable()) return;
+        Task<EstatisticaDTO> tarefa = new Task<>() {
+            @Override
+            protected EstatisticaDTO call() throws Exception {
+                return api.estatisticas(gestorId, desde, ate);
+            }
+        };
+
+        tarefa.setOnSucceeded(evento -> {
+            conteudo.setDisable(false);
+            informar("");
+            mostrar(tarefa.getValue());
+        });
+        tarefa.setOnFailed(evento -> {
+            conteudo.setDisable(false);
+            erro(tarefa.getException().getMessage());
+        });
+
+        conteudo.setDisable(true);
+        informar("A comunicar com a API…");
+        Thread worker = new Thread(tarefa, "estatisticas");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     @FXML
@@ -93,4 +114,17 @@ public class EstatisticasController extends VistaController {
         return valor;
     }
 
+    private void informar(String texto) {
+        estadoPedido.getStyleClass().remove("erro");
+        estadoPedido.setText(texto);
+    }
+
+    private void erro(String texto) {
+        informar(texto == null ? "O pedido falhou." : texto);
+        estadoPedido.getStyleClass().add("erro");
+    }
+
+    private static String data(LocalDate valor) {
+        return valor == null ? "—" : DateTimeFormatter.ofPattern("dd/MM/uuuu").format(valor);
+    }
 }
