@@ -1,62 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ListView?>
-<?import javafx.scene.control.SplitPane?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.VBox?>
-
-<SplitPane fx:id="painelPrincipal" dividerPositions="0.33" styleClass="pagina" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.upt.lp.achados.controller.ConversaController">
-
-    <items>
-
-        <!-- PAINEL ESQUERDO: LISTA DE CHATS -->
-        <BorderPane minWidth="170">
-
-            <top>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="lp.JavaFxClient.controllers.ConversaController" spacing="8" styleClass="pagina">
+    <SplitPane fx:id="painelPrincipal" dividerPositions="0.33" VBox.vgrow="ALWAYS" styleClass="painel-conversas">
+        <items>
+            <VBox minWidth="230" spacing="10" styleClass="lado-conversa">
                 <HBox alignment="CENTER_LEFT" spacing="8">
-                    <Label style="-fx-font-weight: bold;" styleClass="titulo" text="Os meus chats:" />
-                    <Region HBox.hgrow="ALWAYS" />
-                    <Button onAction="#onAtualizar" text="Atualizar" />
+                    <Label fx:id="tituloLista" text="Os meus chats" wrapText="true"
+                           HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="titulo-cartao"/>
+                    <Button fx:id="atualizarConversaBotao" onAction="#onAtualizar" text="Atualizar"/>
                 </HBox>
-            </top>
-
-            <center>
-                <ListView fx:id="listaChat" />
-            </center>
-
-        </BorderPane>
-
-        <!-- PAINEL DIREITO: CONVERSA -->
-        <BorderPane minWidth="250">
-
-            <top>
-                <HBox alignment="CENTER_LEFT" spacing="8">
-                    <VBox spacing="3" HBox.hgrow="ALWAYS">
-                        <Label fx:id="tituloConversa" style="-fx-font-weight: bold;" styleClass="titulo" text="Seleciona uma conversa" />
-                        <Label fx:id="contexto" styleClass="legenda" />
-                    </VBox>
-
-                    <Button fx:id="btnDenuncia" disable="true" onAction="#onAbrirDenuncia" styleClass="perigo" text="Denunciar" />
+                <ListView fx:id="listaChat" accessibleText="Lista de conversas" VBox.vgrow="ALWAYS"/>
+            </VBox>
+            <VBox minWidth="420" spacing="10" styleClass="lado-conversa">
+                <VBox spacing="4">
+                    <Label fx:id="tituloConversa" text="Selecione uma conversa" wrapText="true" styleClass="titulo"/>
+                    <Label fx:id="contexto" wrapText="true" styleClass="legenda"/>
+                </VBox>
+                <ListView fx:id="listaMensagem" accessibleText="Histórico de mensagens" VBox.vgrow="ALWAYS"/>
+                <HBox fx:id="compositor" alignment="CENTER_LEFT" spacing="8">
+                    <TextField fx:id="mensagemEspaco" onAction="#onEnviar" promptText="Escreva uma mensagem"
+                               accessibleText="Mensagem" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnEnviar" onAction="#onEnviar" styleClass="primario" text="Enviar"/>
                 </HBox>
-            </top>
-
-            <center>
-                <ListView fx:id="listaMensagem" accessibleText="Histórico de mensagens" />
-            </center>
-
-            <bottom>
-                <HBox alignment="CENTER" spacing="8">
-                    <TextField fx:id="mensagemEspaco" onAction="#onEnviar" promptText="Enviar mensagem" HBox.hgrow="ALWAYS" />
-                    <Button fx:id="btnEnviar" onAction="#onEnviar" styleClass="primario" text="Enviar" />
+                <HBox alignment="CENTER_RIGHT" spacing="8">
+                    <Button fx:id="btnResolver" onAction="#onResolver" text="Marcar como resolvido"/>
+                    <Button fx:id="btnDenuncia" onAction="#onAbrirDenuncia" styleClass="perigo" text="Denunciar"/>
                 </HBox>
-            </bottom>
+            </VBox>
+        </items>
+    </SplitPane>
+    <Label fx:id="estadoPedido" wrapText="true" maxWidth="Infinity" styleClass="estado-pedido"/>
+</VBox>
 
-        </BorderPane>
-
-    </items>
-</SplitPane>
