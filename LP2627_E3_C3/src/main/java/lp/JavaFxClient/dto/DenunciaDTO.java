@@ -9,7 +9,7 @@ public record DenunciaDTO(int idDenuncia,
                         String nomeDenunciado, 
                         int idChat,                  
                         String motivo, 
-                        EstadoDTO estado, 
+                        Estado estado, 
                         LocalDateTime dataHora
 ) {}
 
