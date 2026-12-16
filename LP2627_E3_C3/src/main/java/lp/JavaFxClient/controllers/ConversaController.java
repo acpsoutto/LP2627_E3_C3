@@ -152,8 +152,8 @@ public class ConversaController {
         chatPorAbrir = chatId;
     }
     
-    @FXML
-    private void onAtualizar() {
+    @FXML 
+    public void onAtualizar() {
     	Integer pedido = chatPorAbrir;
     	Integer anterior = chatSelecionado == null ? null : chatSelecionado.id();
     	Integer id = pedido == null ? anterior : pedido;
