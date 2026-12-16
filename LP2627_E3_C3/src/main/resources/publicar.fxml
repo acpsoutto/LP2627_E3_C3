@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="lp.javafxclient.controller.PublicarController" fx:id="painel" stylesheets="@estilos.css" spacing="12" prefWidth="465" alignment="CENTER_LEFT" style="-fx-padding: 24;">
+    <Label text="Publicar anúncio" styleClass="titulo"/>
+    <HBox spacing="9" alignment="CENTER_LEFT">
+        <ComboBox fx:id="tipo" promptText="Tipo" prefWidth="165"/>
+        <ComboBox fx:id="categoria" promptText="Categoria" prefWidth="195"/>
+    </HBox>
+    <TextField fx:id="titulo" promptText="Título" prefWidth="390"/>
+    <TextField fx:id="cor" promptText="Cor" prefWidth="390"/>
+    <Label text="Descrição (até 500 caracteres)"/>
+    <TextArea fx:id="descricao" editable="true" wrapText="true" prefRowCount="4"/>
+    <TextField fx:id="local" promptText="Localização do objeto encontrado" prefWidth="390"/>
+    <DatePicker fx:id="data" promptText="Data da perda" prefWidth="220"/>
+    <HBox spacing="9" alignment="CENTER_LEFT">
+        <Button text="Publicar" onAction="#guardar" styleClass="principal"/>
+        <Button text="Cancelar" onAction="#fechar"/>
+    </HBox>
+    <Label fx:id="estadoPedido" wrapText="true" styleClass="estado"/>
+</VBox>
