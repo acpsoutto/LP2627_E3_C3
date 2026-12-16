@@ -6,14 +6,13 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.upt.lp.objetosperdidos.dto.AnuncioDTO;
-import com.upt.lp.objetosperdidos.dto.CriarDenunciaDTO;
-import com.upt.lp.objetosperdidos.dto.UtilizadorDadosDTO;
-import com.upt.lp.objetosperdidos.dto.UtilizadorLoginDTO;
+import lp.JavaFxClient.dto.AnuncioDTO;
+import lp.JavaFxClient.dto.UtilizadorDTO.*;
 import lp.JavaFxClient.dto.ChatDTO;
 import lp.JavaFxClient.dto.DenunciaDTO;
 import lp.JavaFxClient.dto.EstadoDTO;
 import lp.JavaFxClient.dto.MensagemDTO;
+import lp.JavaFxClient.dto.UtilizadorDTO;
 
 import java.io.IOException;
 import java.net.ConnectException;
@@ -53,24 +52,24 @@ public final class ApiService {
         this.baseUrl = uri.toString().replaceAll("/+$", "");
     }
 
-    public UtilizadorDadosDTO entrar(UtilizadorLoginDTO dados) throws IOException, InterruptedException {
-        return ler(pedir("POST", UTILIZADORES + "/login", dados, 200), UtilizadorDadosDTO.class);
+    public UtilizadorDTO entrar(UtilizadorDTO.Login dados) throws IOException, InterruptedException {
+        return ler(pedir("POST", UTILIZADORES + "/login", dados, 200), UtilizadorDTO.class);
     }
 
-    public UtilizadorDadosDTO registar(UtilizadorDadosDTO dados) throws IOException, InterruptedException {
-        return ler(pedir("POST", UTILIZADORES, dados, 201), UtilizadorDadosDTO.class);
+    public UtilizadorDTO registar(UtilizadorDTO.Dados dados) throws IOException, InterruptedException {
+        return ler(pedir("POST", UTILIZADORES, dados, 201), UtilizadorDTO.class);
     }
 
-    public UtilizadorDadosDTO utilizador(int id) throws IOException, InterruptedException {
-        return obter(UTILIZADORES + "/" + id, UtilizadorDadosDTO.class);
+    public UtilizadorDTO utilizador(int id) throws IOException, InterruptedException {
+        return obter(UTILIZADORES + "/" + id, UtilizadorDTO.class);
     }
 
-    public UtilizadorDadosDTO editarPerfil(int id, UtilizadorDadosDTO dados) throws IOException, InterruptedException {
-        return ler(pedir("PUT", UTILIZADORES + "/" + id, dados, 200), UtilizadorDadosDTO.class);
+    public UtilizadorDTO editarPerfil(int id, UtilizadorDTO.Dados dados) throws IOException, InterruptedException {
+        return ler(pedir("PUT", UTILIZADORES + "/" + id, dados, 200), UtilizadorDTO.class);
     }
 
-    public List<UtilizadorDadosDTO> utilizadores() throws IOException, InterruptedException {
-        return listar(UTILIZADORES, UtilizadorDadosDTO.class);
+    public List<UtilizadorDTO> utilizadores() throws IOException, InterruptedException {
+        return listar(UTILIZADORES, UtilizadorDTO.class);
     }
 
     public List<AnuncioDTO> anuncios(String tipo, String categoria, String cor, String titulo)
@@ -112,11 +111,11 @@ public final class ApiService {
         return listar(CHATS + "/" + chatId + "/mensagens" + query("utilizadorId", utilizadorId), MensagemDTO.class);
     }
 
-    public MensagemDTO enviar(int chatId, MensagemDTO mensagem) throws IOException, InterruptedException {
+    public MensagemDTO enviar(int chatId, MensagemDTO.Nova mensagem) throws IOException, InterruptedException {
         return ler(pedir("POST", CHATS + "/" + chatId + "/mensagens", mensagem, 201), MensagemDTO.class);
     }
 
-    public DenunciaDTO denunciar(CriarDenunciaDTO dados) throws IOException, InterruptedException {
+    public DenunciaDTO denunciar(DenunciaDTO.Nova dados) throws IOException, InterruptedException {
         return ler(pedir("POST", DENUNCIAS, dados, 201), DenunciaDTO.class);
     }
 
@@ -138,9 +137,9 @@ public final class ApiService {
                 + query("gestorId", gestorId, "estado", nome(estado)), null, 200), DenunciaDTO.class);
     }
 
-    public UtilizadorDadosDTO banir(int id, int gestorId) throws IOException, InterruptedException {
+    public UtilizadorDTO banir(int id, int gestorId) throws IOException, InterruptedException {
         return ler(pedir("PATCH", DENUNCIAS + "/utilizadores/" + id + "/banir"
-                + query("gestorId", gestorId), null, 200), UtilizadorDadosDTO.class);
+                + query("gestorId", gestorId), null, 200), UtilizadorDTO.class);
     }
 
     public JsonNode estatisticas(int gestorId, LocalDate inicio, LocalDate fim)
