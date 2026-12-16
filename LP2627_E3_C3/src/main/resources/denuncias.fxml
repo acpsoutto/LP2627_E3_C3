@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.upt.lp.achados.controller.DenunciasController"
+      spacing="16" styleClass="pagina">
+
+    <padding>
+        <Insets top="20" right="24" bottom="16" left="24"/>
+    </padding>
+
+    <VBox alignment="CENTER" spacing="4">
+        <Label text="Gestão de Denúncias" styleClass="titulo"/>
+    </VBox>
+
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <CheckBox fx:id="apenasPendentes" text="Mostrar apenas pendentes" selected="true" onAction="#onAtualizar"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Recarregar lista" onAction="#onAtualizar"/>
+    </HBox>
+
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+
+        <TableView fx:id="tabela" HBox.hgrow="ALWAYS" minWidth="520">
+            <columns>
+                <TableColumn fx:id="idColuna" text="ID" prefWidth="55"/>
+                <TableColumn fx:id="autorColuna" text="Denunciante" prefWidth="140"/>
+                <TableColumn fx:id="visadoColuna" text="Denunciado" prefWidth="140"/>
+                <TableColumn fx:id="estadoColuna" text="Estado" prefWidth="100"/>
+                <TableColumn fx:id="dataColuna" text="Data" prefWidth="150"/>
+            </columns>
+        </TableView>
+
+        <VBox minWidth="300" prefWidth="330" spacing="12" styleClass="cartao">
+            <padding>
+                <Insets top="14" right="14" bottom="14" left="14"/>
+            </padding>
+
+            <VBox spacing="4">
+                <Label text="Resumo do reporte" styleClass="legenda"/>
+                <Label fx:id="detalheTitulo" text="Selecione uma denúncia na lista" wrapText="true" styleClass="titulo-cartao"/>
+                <Label fx:id="detalheChat" wrapText="true" styleClass="legenda"/>
+            </VBox>
+
+            <TextArea fx:id="detalheTexto"
+                      editable="false"
+                      wrapText="true"
+                      VBox.vgrow="ALWAYS"/>
+
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button fx:id="descartarBotao" text="Rejeitar" onAction="#onDescartar"/>
+                <Button fx:id="aceitarBotao" text="Aprovar denúncia" onAction="#onAceitar" styleClass="primario"/>
+            </HBox>
+        </VBox>
+
+    </HBox>
+
+    <Label fx:id="estadoPedido" wrapText="true" maxWidth="Infinity" styleClass="estado-pedido"/>
+
+</VBox>
