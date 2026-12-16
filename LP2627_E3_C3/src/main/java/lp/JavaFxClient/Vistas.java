@@ -1,13 +1,14 @@
 package lp.JavaFxClient;
 
+import java.io.IOException;
+import java.net.URL;
+
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-
-import java.io.IOException;
 
 public final class Vistas {
     private Vistas() {}
@@ -16,6 +17,10 @@ public final class Vistas {
     public record Janela<C>(Stage palco, C controller) {}
 
     public static <C> Vista<C> carregar(String ficheiro) {
+    	URL recurso = Vistas.class.getResource("/" + ficheiro);
+    	if(recurso==null) {
+    		throw new IllegalStateException("Vista FXML em falta: " + ficheiro);
+    	}
         FXMLLoader loader = new FXMLLoader(Vistas.class.getResource(ficheiro));
         try {
             Parent raiz = loader.load();
