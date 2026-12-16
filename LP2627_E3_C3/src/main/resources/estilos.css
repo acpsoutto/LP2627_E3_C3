@@ -1,0 +1,18 @@
+.root { -fx-font-size: 14px; -fx-background-color: #f3f6fa; }
+.label { -fx-text-fill: #16374b; }
+.pagina, .login-painel { -fx-padding: 20; }
+.cabecalho, .login-marca { -fx-background-color: #143951; -fx-padding: 16 24; }
+.login-marca { -fx-padding: 36; }
+.cabecalho .label, .login-marca .label { -fx-text-fill: white; }
+.titulo, .login-titulo { -fx-font-size: 23px; -fx-font-weight: bold; }
+.login-titulo { -fx-font-size: 32px; }
+.titulo-cartao, .rotulo { -fx-font-weight: bold; }
+.cartao, .login-painel { -fx-background-color: white; -fx-padding: 20; -fx-background-radius: 8; }
+.button { -fx-padding: 8 13; -fx-background-radius: 5; -fx-background-color: #dce8f1; -fx-text-fill: #123952; }
+.primario, .principal, .button:hover { -fx-background-color: #096960; -fx-text-fill: white; }
+.perigo { -fx-background-color: #973442; -fx-text-fill: white; }
+.text-field, .combo-box { -fx-pref-height: 34; }
+.table-row-cell { -fx-cell-size: 34; }
+.tab { -fx-padding: 8 12; }
+.estado-pedido, .legenda { -fx-text-fill: #416077; }
+.erro { -fx-text-fill: #a12136; }
