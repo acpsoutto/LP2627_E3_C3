@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="lp.javafxclient.controller.AnunciosController" fx:id="painel" spacing="12" prefWidth="960" alignment="CENTER_LEFT" style="-fx-padding: 24;">
+    <Label text="Anúncios" styleClass="titulo"/>
+    <HBox spacing="9" alignment="CENTER_LEFT">
+        <TextField fx:id="titulo" promptText="Título (mín. 3)" prefWidth="185"/>
+        <ComboBox fx:id="tipo" promptText="Tipo" prefWidth="165"/>
+        <ComboBox fx:id="categoria" promptText="Categoria" prefWidth="205"/>
+        <TextField fx:id="cor" promptText="Cor" prefWidth="105"/>
+        <Button text="Pesquisar" onAction="#onAtualizar"/>
+        <Button text="Limpar" onAction="#limpar"/>
+    </HBox>
+    <HBox spacing="9" alignment="CENTER_LEFT">
+        <CheckBox fx:id="meus" text="Meus anúncios" onAction="#onAtualizar"/>
+        <Button text="Publicar anúncio" onAction="#novo" styleClass="principal"/>
+        <Button text="Detalhes" onAction="#detalhes" fx:id="ver"/>
+        <Button text="Reivindicar" onAction="#reivindicar" fx:id="contactar"/>
+        <Button text="Apagar" onAction="#apagar" fx:id="remover" styleClass="perigo"/>
+    </HBox>
+    <TableView fx:id="tabela" VBox.vgrow="ALWAYS" prefHeight="230">
+        <placeholder>
+            <Label text="Sem registos"/>
+        </placeholder>
+        <columns>
+            <TableColumn fx:id="colId" text="N.º" prefWidth="55"/>
+            <TableColumn fx:id="colTipo" text="Tipo" prefWidth="135"/>
+            <TableColumn fx:id="colTitulo" text="Título" prefWidth="215"/>
+            <TableColumn fx:id="colCategoria" text="Categoria" prefWidth="165"/>
+            <TableColumn fx:id="colCor" text="Cor" prefWidth="90"/>
+            <TableColumn fx:id="colPublicadorNome" text="Autor" prefWidth="155"/>
+            <TableColumn fx:id="colDataPublicacao" text="Publicado" prefWidth="110"/>
+        </columns>
+    </TableView>
+    <TextArea fx:id="resumo" editable="false" wrapText="true" prefRowCount="3"/>
+    <Label fx:id="estadoPedido" styleClass="estado"/>
+</VBox>
