@@ -10,6 +10,4 @@ public record MensagemDTO(
 		Integer emissorId, 
 		LocalDateTime hora, 
 		String texto
-		) {
-	 public record Nova(int emissorId, String texto) {}
-}
+		) {}

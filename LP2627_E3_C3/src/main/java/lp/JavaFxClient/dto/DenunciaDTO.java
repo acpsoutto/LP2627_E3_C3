@@ -10,7 +10,6 @@ public record DenunciaDTO(int idDenuncia,
                         int idChat,                  
                         String motivo, 
                         EstadoDTO estado, 
-                        LocalDateTime dataHora) {
-    public record Nova(int idDenunciante, int idChat, String motivo) {}
-}
+                        LocalDateTime dataHora
+) {}
 
