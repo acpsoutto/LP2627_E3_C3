@@ -1,5 +1,165 @@
 package lp.JavaFxClient.controllers;
 
+import java.util.List;
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDateTime;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.concurrent.Task;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
+import lp.JavaFxClient.dto.*;
+import lp.JavaFxClient.service.ApiService;
+
 public class DenunciaController {
 
-}
+	
+	    @FXML 
+	    private Label estadoPedido;
+	    
+	    private ApiService api;
+
+	    @FXML 
+	    private VBox pagina;
+	    @FXML 
+	    private CheckBox apenasPendentes;
+	    @FXML 
+	    private TableView<DenunciaDTO> tabela;
+	    @FXML 
+	    private TableColumn<DenunciaDTO,Integer> idColuna;
+	    @FXML 
+	    private TableColumn<DenunciaDTO,String> autorColuna, visadoColuna, dataColuna;
+	    @FXML 
+	    private TableColumn<DenunciaDTO,Estado> estadoColuna;
+	    @FXML 
+	    private Label detalheTitulo, detalheChat;
+	    @FXML 
+	    private TextArea detalheTexto;
+	    @FXML 
+	    private Button descartarBotao, aceitarBotao;
+	    
+	    private int gestorId;
+
+	    public void configurar(ApiService api, int gestorId) {
+	        this.api = api;
+	        this.gestorId = gestorId;
+	    }
+
+	    @FXML 
+	    private void initialize() {
+	        idColuna.setCellValueFactory(celula -> new ReadOnlyObjectWrapper<>(celula.getValue().idDenuncia()));
+	        autorColuna.setCellValueFactory(celula -> new ReadOnlyObjectWrapper<>(celula.getValue().nomeDenunciante()));
+	        visadoColuna.setCellValueFactory(celula -> new ReadOnlyObjectWrapper<>(celula.getValue().nomeDenunciado()));
+	        estadoColuna.setCellValueFactory(celula -> new ReadOnlyObjectWrapper<>(celula.getValue().estado()));
+	        dataColuna.setCellValueFactory(celula -> new ReadOnlyObjectWrapper<>(dataHora(celula.getValue().dataHora())));
+	        tabela.setPlaceholder(new Label("Sem denúncias."));
+	        tabela.getSelectionModel().selectedItemProperty().addListener((o, antes, atual) -> mostrar(atual));
+	        mostrar(null);
+	    }
+
+	    private void mostrar(DenunciaDTO d) {
+	        boolean bloqueada = d == null || d.estado() != Estado.PENDENTE;
+	        aceitarBotao.setDisable(bloqueada);
+	        descartarBotao.setDisable(bloqueada);
+	        detalheTitulo.setText(d == null ? "Selecione uma denúncia" : "Denúncia #" + d.idDenuncia());
+	        detalheChat.setText(d == null ? "" : "Conversa #" + d.idChat() + " · " + d.estado());
+	        detalheTexto.setText(d == null ? "" : d.motivo());
+	    }
+
+	    @FXML 
+	    public void onAtualizar() {
+	        boolean pendentes = apenasPendentes.isSelected();
+	        if (pagina.isDisable()) return;
+	        Task<List<DenunciaDTO>> tarefa = new Task<>() {
+	            @Override
+	            protected List<DenunciaDTO> call() throws Exception {
+	                return api.denuncias(gestorId, pendentes);
+	            }
+	        };
+
+	        tarefa.setOnSucceeded(evento -> {
+	            pagina.setDisable(false);
+	            informar("");
+	            List<DenunciaDTO> lista = tarefa.getValue();
+	            tabela.getSelectionModel().clearSelection();
+	            tabela.getItems().setAll(lista);
+	        });
+	        tarefa.setOnFailed(evento -> {
+	            pagina.setDisable(false);
+	            erro(tarefa.getException().getMessage());
+	        });
+
+	        pagina.setDisable(true);
+	        informar("A comunicar com a API…");
+	        Thread worker = new Thread(tarefa, "denuncias");
+	        worker.setDaemon(true);
+	        worker.start();
+	    }
+
+	    @FXML 
+	    private void onAceitar() { 
+	    	resolver(Estado.ACEITE); 
+	    }
+	    
+	    @FXML 
+	    private void onDescartar() { 
+	    	resolver(Estado.DESCARTADO); 
+	    }
+
+	    private void resolver(Estado estado) {
+	        DenunciaDTO d = tabela.getSelectionModel().getSelectedItem();
+	        if (d == null || d.estado() != Estado.PENDENTE) return;
+	        String aviso = estado == Estado.ACEITE ? "A aprovação pode levar ao banimento da conta." :
+	                "A denúncia será descartada.";
+	        if (confirmar("Denúncia #" + d.idDenuncia() + " · " + estado, aviso)) {
+	            if (pagina.isDisable()) return;
+	            Task<DenunciaDTO> tarefa = new Task<>() {
+	                @Override
+	                protected DenunciaDTO call() throws Exception {
+	                    return api.resolverDenuncia(d.idDenuncia(), gestorId, estado);
+	                }
+	            };
+
+	            tarefa.setOnSucceeded(evento -> {
+	                pagina.setDisable(false);
+	                informar("");
+	                onAtualizar();
+	            });
+	            tarefa.setOnFailed(evento -> {
+	                pagina.setDisable(false);
+	                erro(tarefa.getException().getMessage());
+	            });
+
+	            pagina.setDisable(true);
+	            informar("A comunicar com a API…");
+	            Thread worker = new Thread(tarefa, "resolverDenuncia");
+	            worker.setDaemon(true);
+	            worker.start();
+	        }
+	    }
+
+	    private void informar(String texto) {
+	        estadoPedido.getStyleClass().remove("erro");
+	        estadoPedido.setText(texto);
+	    }
+
+	    private void erro(String texto) {
+	        informar(texto == null ? "O pedido falhou." : texto);
+	        estadoPedido.getStyleClass().add("erro");
+	    }
+
+	    private boolean confirmar(String titulo, String texto) {
+	        Alert dialogo = new Alert(Alert.AlertType.CONFIRMATION, texto, ButtonType.OK, ButtonType.CANCEL);
+	        dialogo.initOwner(estadoPedido.getScene().getWindow());
+	        dialogo.setTitle("Achados e Perdidos");
+	        dialogo.setHeaderText(titulo);
+	        ((Button) dialogo.getDialogPane().lookupButton(ButtonType.OK)).setText("Confirmar");
+	        ((Button) dialogo.getDialogPane().lookupButton(ButtonType.CANCEL)).setText("Cancelar");
+	        return dialogo.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+	    }
+
+	    private static String dataHora(LocalDateTime valor) {
+	        return valor == null ? "—" : DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm").format(valor);
+	    }
+	}
