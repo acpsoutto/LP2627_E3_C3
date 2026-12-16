@@ -1,6 +1,6 @@
 package lp.JavaFxClient.controllers;
 
-import com.upt.lp.achados.service.ApiService;
+import lp.JavaFxClient.service.ApiService;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyObjectWrapper;

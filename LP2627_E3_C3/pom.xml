@@ -26,9 +26,20 @@
         </dependency>
         
         <dependency>
+    		<groupId>com.fasterxml.jackson.datatype</groupId>
+    			<artifactId>jackson-datatype-jsr310</artifactId>
+    		<version>${jackson.version}</version>
+		</dependency>
+        
+        <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
             <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+        	<groupId>com.upt.lp</groupId>
+        	<artifactId>objetosperdidos</artifactId>
+        	<version>0.0.1-SNAPSHOT</version>
         </dependency>
     </dependencies>
 
