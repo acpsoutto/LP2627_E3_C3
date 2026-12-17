@@ -14,26 +14,44 @@ import java.io.IOException;
 import lp.JavaFxClient.dto.UtilizadorDTO;
 import lp.JavaFxClient.service.ApiService;
 
+/**
+ * Controlador JavaFX responsável pela visualização e edição do perfil do utilizador autenticado.
+ * Permite atualizar os dados da conta a partir da API e abrir uma janela modal para editar o perfil.
+ */
 public class PerfilController {
-    @FXML private Label estadoPedido;
+    @FXML 
+    private Label estadoPedido;
     private ApiService api;
-    
-	@FXML private VBox conteudo;
-    @FXML private Label nome;
-    @FXML private Label email;
-    @FXML private Label tipo;
+	@FXML 
+	private VBox conteudo;
+    @FXML 
+    private Label nome;
+    @FXML 
+    private Label email;
+    @FXML 
+    private Label tipo;
     
     private UtilizadorDTO conta;
     private Consumer<UtilizadorDTO> atualizarIdentidade;
 
-    void configurar(ApiService api, UtilizadorDTO conta, Consumer<UtilizadorDTO> atualizarIdentidade) {
+    /**
+     * Configura as dependências do controlador e apresenta inicialmente os dados da conta.
+     * @param api instância do {@link ApiService} utilizada para comunicar com a API
+     * @param conta dados iniciais do utilizador autenticado
+     * @param atualizarIdentidade ação executada sempre que os dados do utilizador são atualizados
+     */
+    public void configurar(ApiService api, UtilizadorDTO conta, Consumer<UtilizadorDTO> atualizarIdentidade) {
         this.api = api;
         this.atualizarIdentidade = atualizarIdentidade;
         mostrar(conta);
     }
 
+    /**
+     * Inicia uma tarefa em segundo plano para recarregar os dados do utilizador atual a partir da API.
+     * Ignora o pedido caso já exista uma operação em curso no contentor.
+     */
     @FXML
-    void onAtualizar() {
+    public void onAtualizar() {
         int id = conta.id();
         if (conteudo.isDisable()) return;
         Task<UtilizadorDTO> tarefa = new Task<>() {
@@ -59,6 +77,11 @@ public class PerfilController {
         worker.setDaemon(true);
         worker.start();
     }
+  
+    /**
+     * Abre uma janela modal com o formulário de edição de conta ({@code /conta.fxml}) e,
+     * caso sejam guardadas alterações, atualiza a vista e notifica o utilizador.
+     */
     @FXML
     private void onEditar() {
         UtilizadorDTO guardado;
@@ -86,6 +109,11 @@ public class PerfilController {
         }
     }
 
+    /**
+     * Atualiza o estado interno da conta, preenche as etiquetas da interface e propaga
+     * os novos dados através de {@link #atualizarIdentidade}.
+     * @param utilizador dados do utilizador a apresentar
+     */
     private void mostrar(UtilizadorDTO utilizador) {
         conta = utilizador;
         nome.setText(utilizador.nome());
@@ -93,11 +121,20 @@ public class PerfilController {
         tipo.setText(utilizador.tipo().toString());
         atualizarIdentidade.accept(utilizador);
     }
+    
+    /**
+     * Atualiza a etiqueta de estado removendo o estilo de erro.
+     * @param texto mensagem a apresentar (ou cadeia vazia para limpar)
+     */
     private void informar(String texto) {
         estadoPedido.getStyleClass().remove("erro");
         estadoPedido.setText(texto);
     }
 
+    /**
+     * Apresenta uma mensagem de erro na etiqueta de estado aplicando a classe CSS {@code erro}.
+     * @param texto mensagem de erro, ou {@code null} para usar uma mensagem genérica
+     */
     private void erro(String texto) {
         informar(texto == null ? "O pedido falhou." : texto);
         estadoPedido.getStyleClass().add("erro");

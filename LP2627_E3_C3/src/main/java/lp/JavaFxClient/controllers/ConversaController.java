@@ -22,6 +22,13 @@ import lp.JavaFxClient.service.ApiService;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Controlador da vista de conversas (chats) entre utilizadores e de consulta de conversas
+ * sinalizadas em modo de leitura.
+ *
+ * <p>Permite listar conversas, carregar o histórico de mensagens, enviar mensagens,
+ * marcar anúncios pendentes como resolvidos e submeter denúncias associadas a um chat.</p>
+ */
 public class ConversaController {
 	 @FXML 
 	 private Label estadoPedido;
@@ -65,6 +72,14 @@ public class ConversaController {
 
     private record Historico(AnuncioDTO anuncio, List<MensagemDTO> mensagens) {}
 
+    /**
+     * Configura o serviço da API, o utilizador atual e o modo de operação da vista.
+     *
+     * @param api serviço HTTP utilizado para comunicar com a API REST
+     * @param utilizadorId identificador do utilizador autenticado
+     * @param leitura {@code true} para abrir em modo de leitura de conversas sinalizadas,
+     *                {@code false} para o modo interativo de chat do utilizador
+     */
     public void configurar(ApiService api, int utilizadorId, boolean leitura) {
         this.api = api;
         this.utilizadorId = utilizadorId;
@@ -76,6 +91,9 @@ public class ConversaController {
         btnResolver.setVisible(!leitura);
     }
 
+    /**
+     * Inicializa os bindings de estado, placeholders, ouvintes de seleção e células das listas.
+     */
     @FXML
     private void initialize() {
         compositor.disableProperty().bind(podeEscrever.not());
@@ -96,6 +114,9 @@ public class ConversaController {
         configurarListaMensagens();
     }
 
+    /**
+     * Configura a apresentação visual de cada item na lista de conversas.
+     */
     private void configurarListaChats() {
         listaChat.setCellFactory(lista -> new ListCell<>() {
             @Override
@@ -108,7 +129,9 @@ public class ConversaController {
             });
         }
 
-  
+    /**
+     * Configura a apresentação visual de cada mensagem na lista da conversa selecionada.
+     */
     private void configurarListaMensagens() {
         listaMensagem.setCellFactory(lista -> new ListCell<>() {
 
@@ -147,11 +170,21 @@ public class ConversaController {
             }
         });
     }
-
+    
+    /**
+     * Define o identificador de uma conversa que deve ser selecionada automaticamente
+     * na próxima atualização da lista.
+     *
+     * @param chatId identificador da conversa a abrir após atualizar
+     */
     public void selecionarAoAtualizar(int chatId) {
         chatPorAbrir = chatId;
     }
     
+    /**
+     * Carrega de forma assíncrona a lista de conversas do utilizador ou as conversas
+     * sinalizadas e reposiciona a seleção na conversa pretendida.
+     */
     @FXML 
     public void onAtualizar() {
     	Integer pedido = chatPorAbrir;
@@ -198,7 +231,12 @@ public class ConversaController {
         worker.start();
     }
 
-
+    /**
+     * Atualiza o estado da interface para a conversa selecionada e inicia o carregamento
+     * do respetivo histórico de mensagens.
+     *
+     * @param chat conversa selecionada, ou {@code null} quando nenhuma conversa está ativa
+     */
     private void selecionarChat(ChatDTO chat) {
         boolean mesmaConversa = chatSelecionado != null && chat != null
                 && Objects.equals(chatSelecionado.id(), chat.id());
@@ -224,7 +262,13 @@ public class ConversaController {
         }
         carregarMensagens(chat);
     }
-
+    
+    /**
+     * Carrega de forma assíncrona as mensagens de uma conversa (e os dados do anúncio associado
+     * quando não está em modo de leitura).
+     *
+     * @param chat conversa cujas mensagens serão carregadas
+     */
     private void carregarMensagens(ChatDTO chat) {
     	if (painelPrincipal.isDisable()) return;
         Task<Historico> tarefa = new Task<>() {
@@ -262,6 +306,9 @@ public class ConversaController {
         worker.start();
     }
     
+    /**
+     * Valida o texto introduzido no compositor e envia a mensagem na conversa ativa.
+     */
     @FXML
     private void onEnviar() {
             if (podeEscrever.get()) {
@@ -273,6 +320,9 @@ public class ConversaController {
             }
     }
 
+    /**
+     * Solicita confirmação ao utilizador e envia o comando de resolução do anúncio associado.
+     */
     @FXML
     private void onResolver() {
         if (podeResolver.get() && confirmar("Marcar como resolvido?",
@@ -280,7 +330,13 @@ public class ConversaController {
             enviar(COMANDO_RESOLUCAO);
         }
     }
-
+    
+    /**
+     * Envia de forma assíncrona uma mensagem na conversa ativa, tratando também o comando
+     * de resolução do anúncio quando aplicável.
+     *
+     * @param texto conteúdo da mensagem a enviar
+     */
     private void enviar(String texto) {
         ChatDTO chat = chatSelecionado;
         boolean resolve = podeResolver.get() && COMANDO_RESOLUCAO.equalsIgnoreCase(texto);
@@ -319,6 +375,10 @@ public class ConversaController {
         worker.start();
     }
 
+    /**
+     * Abre um diálogo para introduzir o motivo e submete de forma assíncrona uma denúncia
+     * sobre a conversa ativa.
+     */
     @FXML
     private void onAbrirDenuncia() {
         if (!podeEscrever.get()) {
@@ -367,23 +427,43 @@ public class ConversaController {
         }
     });
 }
-
+    
+    /**
+     * Desloca a lista de mensagens automaticamente para a última mensagem disponível.
+     */
     private void irParaUltimaMensagem() {
         if (!listaMensagem.getItems().isEmpty()) {
             listaMensagem.scrollTo(listaMensagem.getItems().size() - 1);
         }
     }
     
+    /**
+     * Apresenta uma mensagem informativa na barra de estado removendo o estilo de erro.
+     *
+     * @param texto mensagem a apresentar
+     */
     private void informar(String texto) {
         estadoPedido.getStyleClass().remove("erro");
         estadoPedido.setText(texto);
     }
 
+    /**
+     * Apresenta uma mensagem de erro na barra de estado aplicando o estilo {@code erro}.
+     *
+     * @param texto mensagem de erro a apresentar, ou {@code null} para usar uma mensagem genérica
+     */
     private void erro(String texto) {
         informar(texto == null ? "O pedido falhou." : texto);
         estadoPedido.getStyleClass().add("erro");
     }
 
+    /**
+     * Exibe uma caixa de diálogo modal de confirmação associada à janela atual.
+     *
+     * @param titulo cabeçalho do diálogo de confirmação
+     * @param texto mensagem descritiva apresentada ao utilizador
+     * @return {@code true} se o utilizador confirmar, {@code false} caso contrário
+     */
     private boolean confirmar(String titulo, String texto) {
         Alert dialogo = new Alert(Alert.AlertType.CONFIRMATION, texto, ButtonType.OK, ButtonType.CANCEL);
         dialogo.initOwner(estadoPedido.getScene().getWindow());
@@ -394,6 +474,16 @@ public class ConversaController {
         return dialogo.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 
+    /**
+     * Valida que um campo de texto obrigatório não fica vazio após {@code strip()} e não
+     * ultrapassa o limite de caracteres especificado.
+     *
+     * @param entrada texto introduzido
+     * @param campo nome do campo para composição da mensagem de erro
+     * @param maximo comprimento máximo permitido
+     * @return texto válido sem espaços nas extremidades
+     * @throws IllegalArgumentException se estiver vazio ou exceder o comprimento máximo
+     */
     private static String textoObrigatorio(String entrada, String campo, int maximo) {
         String texto = entrada.strip();
         if (texto.isEmpty()) {
@@ -405,6 +495,12 @@ public class ConversaController {
         return texto;
     }
 
+    /**
+     * Formata uma data e hora no padrão {@code dd/MM/uuuu HH:mm}, devolvendo {@code "—"} se for {@code null}.
+     *
+     * @param valor instante a formatar
+     * @return data e hora formatadas ou {@code "—"}
+     */
     private static String dataHora(LocalDateTime valor) {
         return valor == null ? "—" : DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm").format(valor);
     }

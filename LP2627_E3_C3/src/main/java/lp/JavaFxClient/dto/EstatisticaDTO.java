@@ -18,8 +18,16 @@ import java.time.LocalDate;
  * @param utilizadoresBanidos        número de utilizadores que passaram a banidos no período
  */
 
-public record EstatisticaDTO (LocalDate dataInicio, LocalDate dataFim,
-        int objetosPerdidos, int objetosEncontrados, int objetosPerdidosResolvidos,
-        String categoriaMaisPerdida, String categoriaMaisEncontrada,
-        int totalDenuncias, int denunciasAceites, int utilizadoresBanidos) {}
+public record EstatisticaDTO (
+  LocalDate dataInicio, 
+  LocalDate dataFim,
+  int objetosPerdidos, 
+  int objetosEncontrados, 
+  int objetosPerdidosResolvidos,
+  String categoriaMaisPerdida, 
+  String categoriaMaisEncontrada,
+  int totalDenuncias, 
+  int denunciasAceites, 
+  int utilizadoresBanidos
+) {}
 
