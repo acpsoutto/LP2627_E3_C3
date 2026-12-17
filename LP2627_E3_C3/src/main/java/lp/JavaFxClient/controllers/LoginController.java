@@ -16,9 +16,9 @@ import javafx.stage.Stage;
 import lp.JavaFxClient.dto.LoginDTO;
 import lp.JavaFxClient.dto.UtilizadorDTO;
 import lp.JavaFxClient.service.ApiService;
-import lp.JavaFxClient.controller.ContaController;
+import lp.JavaFxClient.controllers.ContaController;
 
-public class LoginController extends VistaController {
+public class LoginController{
 	@FXML private Label estadoPedido;
     private ApiService api;
     

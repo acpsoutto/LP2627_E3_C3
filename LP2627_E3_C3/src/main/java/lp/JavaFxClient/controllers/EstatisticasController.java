@@ -14,7 +14,7 @@ import lp.JavaFxClient.dto.Categoria;
 import lp.JavaFxClient.dto.EstatisticaDTO;
 import lp.JavaFxClient.service.ApiService;
 
-public class EstatisticasController extends VistaController {
+public class EstatisticasController {
 	@FXML private Label estadoPedido;
     private ApiService api;
 	@FXML 

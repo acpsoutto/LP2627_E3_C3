@@ -10,7 +10,7 @@ import javafx.scene.layout.VBox;
 import lp.JavaFxClient.dto.UtilizadorDTO;
 import lp.JavaFxClient.service.ApiService;
 
-public class UtilizadoresController extends VistaController{
+public class UtilizadoresController{
 	@FXML private VBox conteudo;
     @FXML private TableView<UtilizadorDTO> tabela;
     @FXML private TableColumn<UtilizadorDTO, Integer> idColuna;
