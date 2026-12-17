@@ -13,6 +13,12 @@ import lp.JavaFxClient.dto.DadosUtilizadorDTO;
 import lp.JavaFxClient.dto.UtilizadorDTO;
 import lp.JavaFxClient.service.ApiService;
 
+/**
+ * Controlador da vista de registo de conta e edição de perfil do utilizador
+ * 
+ * <p> valida os campos de nome, email e palavra-passe e comunica com a API de forma
+ * assíncrona para criar uma nova conta ou atualizar uma existente. </p>
+ */
 public class ContaController {
     @FXML private Label estadoPedido;
     private ApiService api;
@@ -29,7 +35,12 @@ public class ContaController {
     private UtilizadorDTO conta;
     private UtilizadorDTO resultado;
 
-
+    /**
+     * Configura o serviço da API e preenche os campos do formulário quando em modo de edição.
+     *
+     * @param api serviço HTTP utilizado para comunicar com a API REST
+     * @param conta dados da conta a editar, ou {@code null} para criar uma nova conta
+     */
     public void configurar(ApiService api, UtilizadorDTO conta) {
         this.api = api;
         this.conta = conta;
@@ -40,11 +51,23 @@ public class ContaController {
             dicaPassword.setText("Deixe em branco para manter a palavra-passe atual.");
         }
     }
-
+    
+    /**
+     * Devolve o utilizador obtido após guardar com sucesso a conta ou o perfil.
+     *
+     * @return dados do utilizador guardados, ou {@code null} se a operação não foi concluída
+     */
    public UtilizadorDTO resultado() {
         return resultado;
     }
-
+   
+   /**
+    * Valida e devolve um endereço de email não vazio, com no máximo 100 caracteres.
+    *
+    * @param entrada texto introduzido no campo de email
+    * @return endereço de email limpo e válido
+    * @throws IllegalArgumentException se o email estiver vazio, exceder o limite ou tiver formato inválido
+    */
     public static String validarEmail(String entrada) {
         String valor = textoObrigatorio(entrada, "o email", 100);
         if (!EMAIL.matcher(valor).matches()) {
@@ -99,20 +122,46 @@ public class ContaController {
     private void onCancelar() {
         ((Stage) estadoPedido.getScene().getWindow()).close();
     }
+    
+    /**
+     * Indica se existe atualmente um pedido em curso no formulário.
+     *
+     * @return {@code true} se o formulário estiver desativado por um pedido ativo, {@code false} caso contrário
+     */
     public boolean emPedido() {
         return formulario.isDisable();
     }
 
+    /**
+     * Atualiza a mensagem de estado removendo a classe visual de erro.
+     *
+     * @param texto mensagem a apresentar
+     */
     private void informar(String texto) {
         estadoPedido.getStyleClass().remove("erro");
         estadoPedido.setText(texto);
     }
 
+    /**
+     * Atualiza a mensagem de estado aplicando a classe visual de erro.
+     *
+     * @param texto mensagem de erro a apresentar, ou {@code null} para usar uma mensagem padrão
+     */
     private void erro(String texto) {
         informar(texto == null ? "O pedido falhou." : texto);
         estadoPedido.getStyleClass().add("erro");
     }
 
+    /**
+     * Garante que um campo de texto obrigatório não está vazio após remover espaços nas extremidades
+     * e respeita o comprimento máximo permitido.
+     *
+     * @param entrada valor original do campo
+     * @param campo designação do campo usada nas mensagens de validação
+     * @param maximo número máximo de caracteres permitido
+     * @return texto sem espaços nas extremidades e válido
+     * @throws IllegalArgumentException se o texto estiver vazio ou ultrapassar o limite definido
+     */
     private static String textoObrigatorio(String entrada, String campo, int maximo) {
         String texto = entrada.strip();
         if (texto.isEmpty()) {
