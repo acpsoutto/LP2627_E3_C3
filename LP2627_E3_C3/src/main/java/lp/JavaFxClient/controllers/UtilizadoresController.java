@@ -1,5 +1,5 @@
 package lp.JavaFxClient.controllers;
-// test
+
 import java.util.List;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.scene.control.ButtonType;
@@ -17,19 +17,34 @@ import lp.JavaFxClient.dto.TipoUtilizador;
 import lp.JavaFxClient.dto.UtilizadorDTO;
 import lp.JavaFxClient.service.ApiService;
 
+/**
+ * Controlador JavaFX responsável pela gestão e listagem de utilizadores na interface de administração.
+ * Permite atualizar a tabela de utilizadores a partir da API e banir contas normais selecionadas.
+ */
 public class UtilizadoresController{
 	@FXML private Label estadoPedido;
     private ApiService api;
     
-	@FXML private VBox conteudo;
-    @FXML private TableView<UtilizadorDTO> tabela;
-    @FXML private TableColumn<UtilizadorDTO, Integer> idColuna;
-    @FXML private TableColumn<UtilizadorDTO, String> nomeColuna;
-    @FXML private TableColumn<UtilizadorDTO, String> emailColuna;
-    @FXML private TableColumn<UtilizadorDTO, TipoUtilizador> tipoColuna;
-    @FXML private Button banirBotao;
+	@FXML 
+	private VBox conteudo;
+    @FXML 
+    private TableView<UtilizadorDTO> tabela;
+    @FXML 
+    private TableColumn<UtilizadorDTO, Integer> idColuna;
+    @FXML 
+    private TableColumn<UtilizadorDTO, String> nomeColuna;
+    @FXML 
+    private TableColumn<UtilizadorDTO, String> emailColuna;
+    @FXML 
+    private TableColumn<UtilizadorDTO, TipoUtilizador> tipoColuna;
+    @FXML 
+    private Button banirBotao;
     private int gestorId;
     
+    /**
+     * Inicializa as colunas da tabela, a mensagem de tabela vazia e o estado reativo
+     * do botão de banir (ativo apenas quando está selecionado um utilizador do tipo {@link TipoUtilizador#NORMAL}).
+     */
     @FXML
     private void initialize() {
         tabela.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -44,13 +59,22 @@ public class UtilizadoresController{
             return conta == null || conta.tipo() != TipoUtilizador.NORMAL;
         }, selecao));
     }
-
-    void configurar(ApiService api, int gestorId) {
+    /**
+     * Configura as dependências do controlador antes da utilização das operações de rede.
+     * @param api instância do {@link ApiService} utilizada para comunicar com o servidor
+     * @param gestorId identificador do gestor autenticado
+     */
+    public void configurar(ApiService api, int gestorId) {
         this.api = api;
         this.gestorId = gestorId;
     }
+    
+    /**
+     * Inicia uma tarefa em segundo plano para obter a lista atualizada de utilizadores
+     * e preencher a tabela. Ignora o pedido se já existir uma operação em curso.
+     */
     @FXML
-    void onAtualizar() {
+    public void onAtualizar() {
         if (conteudo.isDisable()) return;
         Task<List<UtilizadorDTO>> tarefa = new Task<>() {
             @Override
@@ -78,6 +102,10 @@ public class UtilizadoresController{
         worker.start();
     }
     
+    /**
+     * Solicita confirmação ao gestor e, em caso afirmativo, executa em segundo plano o banimento
+     * do utilizador selecionado na tabela, atualizando a linha correspondente quando concluído.
+     */
     @FXML
     private void onBanir() {
         UtilizadorDTO conta = tabela.getSelectionModel().getSelectedItem();
@@ -111,16 +139,31 @@ public class UtilizadoresController{
             worker.start();
         }
     }
+    
+    /**
+     * Atualiza a etiqueta de estado removendo o estilo de erro.
+     * @param texto mensagem a apresentar (ou cadeia vazia para limpar)
+     */
     private void informar(String texto) {
         estadoPedido.getStyleClass().remove("erro");
         estadoPedido.setText(texto);
     }
 
+    /**
+     * Apresenta uma mensagem de erro na etiqueta de estado aplicando a classe CSS {@code erro}.
+     * @param texto mensagem de erro, ou {@code null} para usar uma mensagem genérica
+     */
     private void erro(String texto) {
         informar(texto == null ? "O pedido falhou." : texto);
         estadoPedido.getStyleClass().add("erro");
     }
 
+    /**
+     * Abre uma janela de confirmação modal associada à janela atual.
+     * @param titulo título do diálogo de confirmação
+     * @param texto  mensagem da ação a confirmar
+     * @return {@code true} se o utilizador carregar em "Confirmar", {@code false} caso contrário
+     */
     private boolean confirmar(String titulo, String texto) {
         Alert dialogo = new Alert(Alert.AlertType.CONFIRMATION, texto, ButtonType.OK, ButtonType.CANCEL);
         dialogo.initOwner(estadoPedido.getScene().getWindow());
