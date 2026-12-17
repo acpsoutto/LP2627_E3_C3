@@ -57,6 +57,9 @@ public class AnunciosController {
     }
     
 
+    /**
+     * Inicializa os filtros, as colunas da tabela e os ouvintes de seleção da interface.
+     */
     @FXML private void initialize() {
         tipo.getItems().setAll(TipoAnuncio.values());
         categoria.getItems().setAll(Categoria.values());
@@ -89,6 +92,10 @@ public class AnunciosController {
     }
     
 
+    /**
+     * Carrega a lista de anúncios de forma assíncrona de acordo com os filtros ou com a opção
+     * de mostrar apenas os anúncios do utilizador atual.
+     */
     @FXML void onAtualizar() {
         boolean proprios = meus.isSelected();
         String texto = titulo.getText().strip();
@@ -127,6 +134,9 @@ public class AnunciosController {
         worker.start();
     }
 
+    /**
+     * Limpa os critérios de pesquisa e atualiza a listagem de anúncios.
+     */
     @FXML private void limpar() {
         meus.setSelected(false);
         tipo.setValue(null);
@@ -137,6 +147,9 @@ public class AnunciosController {
     }
 
 
+    /**
+     * Obtém os dados atualizados do anúncio selecionado na API e apresenta o respetivo resumo.
+     */
     @FXML private void detalhes() {
         int id = tabela.getSelectionModel().getSelectedItem().id();
         if (painel.isDisable()) return;
@@ -164,7 +177,9 @@ public class AnunciosController {
         worker.start();
     }
     
-
+    /**
+     * Reivindica o anúncio selecionado para o utilizador atual e abre a conversa associada.
+     */
     @FXML private void reivindicar() {
         int id = tabela.getSelectionModel().getSelectedItem().id();
         if (painel.isDisable()) return;
@@ -193,6 +208,10 @@ public class AnunciosController {
     }
     
 
+    /**
+     * Solicita confirmação e remove de forma assíncrona o anúncio selecionado pertencente
+     * ao utilizador atual.
+     */
     @FXML private void apagar() {
         AnuncioDTO a = tabela.getSelectionModel().getSelectedItem();
         if (!confirmar("Apagar anúncio?", a.titulo())) return;
@@ -222,6 +241,9 @@ public class AnunciosController {
         worker.start();
     }
 
+    /**
+     * Abre uma janela modal para publicar um novo anúncio e atualiza a lista se for criado.
+     */
     @FXML private void novo() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/publicar.fxml"));

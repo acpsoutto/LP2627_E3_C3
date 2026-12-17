@@ -76,6 +76,9 @@ public class ContaController {
         return valor;
     }
 
+    /**
+     * Valida os dados do formulário e submete de forma assíncrona o registo ou a edição de perfil.
+     */
     @FXML
     private void onGuardar() {
         try {
@@ -118,6 +121,9 @@ public class ContaController {
         }
     }
 
+    /**
+     * Fecha a janela associada ao formulário de conta.
+     */
     @FXML
     private void onCancelar() {
         ((Stage) estadoPedido.getScene().getWindow()).close();
