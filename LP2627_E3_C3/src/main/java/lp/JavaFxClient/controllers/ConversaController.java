@@ -326,7 +326,7 @@ public class ConversaController {
         }
         int chatId = chatSelecionado.id();
         TextInputDialog dialogo = new TextInputDialog(motivoRascunho);
-        dialogo.initOwner(janela());
+        dialogo.initOwner(estadoPedido.getScene().getWindow());
         dialogo.setTitle("Denunciar participante");
         dialogo.setHeaderText("Denunciar participante da conversa");
         dialogo.setContentText("Motivo da denúncia:");
