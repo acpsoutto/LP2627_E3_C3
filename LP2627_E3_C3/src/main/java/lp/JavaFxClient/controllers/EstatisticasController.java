@@ -14,8 +14,14 @@ import lp.JavaFxClient.dto.Categoria;
 import lp.JavaFxClient.dto.EstatisticaDTO;
 import lp.JavaFxClient.service.ApiService;
 
+/**
+ * Controlador reponsavel pela vista de estatisticas do gestor.
+ * Permite consultar e apresentar os indicadores de anuncios, denuncias e utilizadores
+ * num determinado intervalo de datas, comuncando de forma assincrona com a API.
+ */
 public class EstatisticasController {
 	@FXML private Label estadoPedido;
+	/** Serviço utilizado para realizar os pedidos HTTP a API. */
     private ApiService api;
 	@FXML 
 	private VBox conteudo;
@@ -42,12 +48,23 @@ public class EstatisticasController {
     @FXML 
     private Label banidos;
     
+    /** Identificador do gestor com sessão iniciada. */
     private int gestorId;
-
+    /**
+     * Configura as dependencias necessarias para o funcionamento do controlador.
+     * 
+     * @param api insantcia do serviço de comunicação com a API
+     * @param gestorId identificador do gestor autenticado
+     */
     void configurar(ApiService api, int gestorId) {
         this.api = api;
         this.gestorId = gestorId;
     }
+    
+    /**
+     * Valida o inervalo de datas selecionado e solicita as estatisticas atualizadas a API
+     * numa tarefa em segundo plano, desativando o conteudo enquanto aguarda a resposta.
+     */
 
     @FXML
     public void onAtualizar() {
@@ -82,14 +99,20 @@ public class EstatisticasController {
         worker.setDaemon(true);
         worker.start();
     }
-
+    /**
+     * Limpa os filtros de data (inicio e fim) e recarrega as estatisticas por omissão.
+     */
     @FXML
     private void onLimpar() {
         inicio.setValue(null);
         fim.setValue(null);
         onAtualizar();
     }
-
+    /**
+     * Atualiza as etiquetas da interface grafica com os valores recebidos da API.
+     * 
+     * @param dados objeto DTO contendo as estatisticas calculadas pelo servidor
+     */
     private void mostrar(EstatisticaDTO dados) {
         intervalo.setText("Período de " + data(dados.dataInicio()) + " a " + data(dados.dataFim()));
         perdidos.setText(Integer.toString(dados.objetosPerdidos()));
@@ -101,7 +124,13 @@ public class EstatisticasController {
         aceites.setText(Integer.toString(dados.denunciasAceites()));
         banidos.setText(Integer.toString(dados.utilizadoresBanidos()));
     }
-
+    /**
+     * Formata o texto de um categoria estatistica, substituindo o nome tecnico do enumerado
+     * pela sua representação legivel ou devolvendo um travessãi caso não existam registos.
+     * 
+     * @param valor texto bruto da categoria devolvido pela API
+     * @return texto formatado para apresentação na interface ou {@code "-"} se invalido/zero
+     */
     private String categoria(String valor) {
         if (valor == null || valor.equals("0")) {
             return "—";
@@ -113,17 +142,31 @@ public class EstatisticasController {
         }
         return valor;
     }
-
+    /**
+     * Apresenta uma mensagem informativa na etiqueta de estado, removendo o estilo de erro.
+     * 
+     * @param texto Mensagem a apresentar ao utilizador
+     */
     private void informar(String texto) {
         estadoPedido.getStyleClass().remove("erro");
         estadoPedido.setText(texto);
     }
-
+    /**
+     * Apresenta uma mensagem de erro na etiqueta de estado, aplicando o estilo visual de erro.
+     *
+     * @param texto descrição do erro; se for {@code null}, mostra uma mensagem genérica
+     */
     private void erro(String texto) {
         informar(texto == null ? "O pedido falhou." : texto);
         estadoPedido.getStyleClass().add("erro");
     }
-
+    
+    /**
+     * Formata uma data no padrão {@code dd/MM/uuu}.
+     * 
+     * @param valor Data a formatar
+     * @return Data formatada ou {@code "-"} caso o valor seja {@code null}
+     */
     private static String data(LocalDate valor) {
         return valor == null ? "—" : DateTimeFormatter.ofPattern("dd/MM/uuuu").format(valor);
     }
