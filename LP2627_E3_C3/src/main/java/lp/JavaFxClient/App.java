@@ -43,6 +43,7 @@ public class App extends Application {
                 );
 
                 Scene cena = new Scene(loader.load(), 880, 570);
+                cena.getStylesheets().add(App.class.getResource("/estilos.css").toExternalForm());
 
                 LoginController controller = loader.getController();
 

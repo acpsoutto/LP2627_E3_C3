@@ -2,7 +2,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.upt.lp.achados.controller.ContaController" spacing="12" styleClass="pagina">
+      fx:controller="lp.JavaFxClient.controllers.ContaController" stylesheets="@estilos.css" spacing="12" styleClass="pagina">
     <Label fx:id="titulo" text="Criar conta" styleClass="titulo"/>
     <VBox fx:id="formulario" spacing="13">
         <VBox spacing="5">
