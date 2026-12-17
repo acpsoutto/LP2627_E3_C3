@@ -1,8 +1,6 @@
 package lp.JavaFxClient.controllers;
 
-import java.time.LocalDate;
 import javafx.concurrent.Task;
-
 import javafx.fxml.FXML;
 import javafx.stage.Stage;
 import javafx.scene.layout.VBox;
@@ -10,35 +8,68 @@ import lp.JavaFxClient.service.ApiService;
 import javafx.scene.control.*;
 import lp.JavaFxClient.dto.*;
 
+/**
+ * Controlador JavaFX responsável pelo formulário de publicação de novos anúncios
+ * (objetos perdidos ou encontrados). Valida os campos introduzidos e submete o pedido à API.
+ */
 public class PublicarController {
-    @FXML private Label estadoPedido;
+    @FXML 
+    private Label estadoPedido;
     private ApiService api;
 
 
     private boolean publicado;
     private int utilizadorId;
-    @FXML private VBox painel;
-
-    void configurar(ApiService api, int utilizadorId) {
+    @FXML 
+    private VBox painel;
+    @FXML 
+    private DatePicker data;
+    @FXML 
+    private TextField local;
+    @FXML 
+    private TextArea descricao;
+    @FXML 
+    private ComboBox<TipoAnuncio> tipo;
+    @FXML 
+    private ComboBox<Categoria> categoria;
+    @FXML 
+    private TextField titulo, cor;
+    
+    /**
+     * Configura o serviço de API e o identificador do autor do anúncio.
+     *
+     * @param api instância do {@link ApiService} utilizada para submeter a publicação
+     * @param utilizadorId identificador do utilizador que cria o anúncio
+     */
+    public void configurar(ApiService api, int utilizadorId) {
         this.api = api;
         this.utilizadorId = utilizadorId;
     }
 
-    @FXML private void fechar() {
+    /**
+     * Fecha a janela associada ao formulário.
+     */
+    @FXML 
+    private void fechar() {
         ((Stage) estadoPedido.getScene().getWindow()).close();
     }
 
-    public boolean isPublicado() { return publicado; }
+    /**
+     * Indica se o anúncio foi publicado com sucesso.
+     *
+     * @return {@code true} se a publicação foi concluída com sucesso, {@code false} caso contrário
+     */
+    public boolean isPublicado() { 
+    	return publicado; 
+    }
 
-    @FXML private DatePicker data;
-    @FXML private TextField local;
-    @FXML private TextArea descricao;
-
-    @FXML private ComboBox<TipoAnuncio> tipo;
-    @FXML private ComboBox<Categoria> categoria;
-    @FXML private TextField titulo, cor;
-
-    @FXML private void initialize() {
+    
+    /**
+     * Preenche as opções de tipo e categoria, bloqueia a edição direta da data e adapta
+     * a disponibilidade dos campos de localização e data consoante o tipo de anúncio selecionado.
+     */
+    @FXML 
+    private void initialize() {
         tipo.getItems().setAll(TipoAnuncio.values());
         categoria.getItems().setAll(Categoria.values());
         data.setEditable(false);
@@ -49,7 +80,12 @@ public class PublicarController {
         tipo.setValue(TipoAnuncio.PERDIDO);
     }
 
-    @FXML private void guardar() {
+    /**
+     * Valida os dados do formulário e, se válidos, envia o novo anúncio para a API
+     * numa tarefa em segundo plano, fechando a janela em caso de sucesso.
+     */
+    @FXML 
+    private void guardar() {
         boolean perdido = tipo.getValue().equals(TipoAnuncio.PERDIDO);
         String t = titulo.getText().strip();
         String d = descricao.getText().strip();
@@ -95,15 +131,31 @@ public class PublicarController {
         worker.setDaemon(true);
         worker.start();
     }
-    boolean emPedido() {
+    
+    /**
+     * Verifica se existe neste momento um pedido de publicação em curso.
+     *
+     * @return {@code true} se o painel estiver desativado por um pedido ativo, {@code false} caso contrário
+     */
+    public boolean emPedido() {
         return painel.isDisable();
     }
 
+    /**
+     * Atualiza a etiqueta de estado removendo o estilo de erro.
+     *
+     * @param texto mensagem a apresentar (ou cadeia vazia para limpar)
+     */
     private void informar(String texto) {
         estadoPedido.getStyleClass().remove("erro");
         estadoPedido.setText(texto);
     }
 
+    /**
+     * Apresenta uma mensagem de erro na etiqueta de estado aplicando a classe CSS {@code erro}.
+     *
+     * @param texto mensagem de erro, ou {@code null} para usar uma mensagem genérica
+     */
     private void erro(String texto) {
         informar(texto == null ? "O pedido falhou." : texto);
         estadoPedido.getStyleClass().add("erro");
