@@ -11,49 +11,56 @@ public class PrincipalController {
 	    @FXML 
 	    private Label identidade;
 	    @FXML 
+	    private Label tipoConta;
+	    @FXML 
 	    private TabPane separadores;
 	    @FXML 
-	    private Tab anuncios, conversas, denuncias, analise, utilizadores, estatisticas;
+	    private Tab anunciosTab, conversasTab, denunciasTab, analiseTab, utilizadoresTab, estatisticasTab;
 	    @FXML 
-	    private AnunciosController listaController;
+	    private AnunciosController anunciosController;
 	    @FXML 
-	    private ConversaController chatsController, sinalizadosController;
+	    private ConversaController conversasController, analiseController;
 	    @FXML 
 	    private PerfilController perfilController;
 	    @FXML 
-	    private DenunciaController reportesController;
+	    private DenunciaController denunciasController;
 	    @FXML 
-	    private UtilizadoresController contasController;
+	    private UtilizadoresController utilizadoresController;
 	    @FXML 
-	    private EstatisticasController dadosController;
+	    private EstatisticasController estatisticasController;
 	    private Runnable terminar;
 
 	    public void configurar(ApiService api, UtilizadorDTO conta, Runnable terminar) {
 	        this.terminar = terminar;
 	        int id = conta.id();
 	        perfilController.configurar(api, conta, u -> identidade.setText(u.nome() + " · " + u.tipo()));
-	        chatsController.configurar(api, id, false);
-	        listaController.configurar(api, id, chat -> {
-	            chatsController.selecionarAoAtualizar(chat.id());
-	            separadores.getSelectionModel().select(conversas);
+	        conversasController.configurar(api, id, false);
+	        anunciosController.configurar(api, id, chat -> {
+	        	conversasController.selecionarAoAtualizar(chat.id());
+	            separadores.getSelectionModel().select(conversasTab);
 	        });
 	        if (conta.tipo() == TipoUtilizador.GESTOR) {
-	            reportesController.configurar(api, id);
-	            sinalizadosController.configurar(api, id, true);
-	            contasController.configurar(api, id);
-	            dadosController.configurar(api, id);
+	        	denunciasController.configurar(api, id);
+	        	analiseController.configurar(api, id, true);
+	        	utilizadoresController.configurar(api, id);
+	        	estatisticasController.configurar(api, id);
 	        } else {
-	            separadores.getTabs().removeAll(denuncias, analise, utilizadores, estatisticas);
+	            separadores.getTabs().removeAll(denunciasTab, analiseTab, utilizadoresTab, estatisticasTab);
 	        }
 	        separadores.getSelectionModel().selectedItemProperty().addListener((o, anterior, atual) -> {
-	            if (atual == anuncios) listaController.onAtualizar();
-	            if (atual == conversas) chatsController.onAtualizar();
-	            if (atual == denuncias) reportesController.onAtualizar();
-	            if (atual == analise) sinalizadosController.onAtualizar();
-	            if (atual == utilizadores) contasController.onAtualizar();
-	            if (atual == estatisticas) dadosController.onAtualizar();
+	        	  if (atual == anunciosTab) anunciosController.onAtualizar();
+	              if (atual == conversasTab) conversasController.onAtualizar();
+	              if (atual == denunciasTab) denunciasController.onAtualizar();
+	              if (atual == analiseTab) analiseController.onAtualizar();
+	              if (atual == utilizadoresTab) utilizadoresController.onAtualizar();
+	              if (atual == estatisticasTab) estatisticasController.onAtualizar();
 	        });
-	        listaController.onAtualizar();
+	        anunciosController.onAtualizar();
+	    }
+	    
+	    public void atualizarIdentidade(UtilizadorDTO conta) {
+	        identidade.setText(conta.nome());
+	        tipoConta.setText(conta.tipo().toString());
 	    }
 
 	    @FXML 

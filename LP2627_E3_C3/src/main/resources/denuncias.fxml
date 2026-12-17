@@ -4,8 +4,8 @@
 <?import javafx.scene.layout.*?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.upt.lp.achados.controller.DenunciasController"
-      spacing="16" styleClass="pagina">
+      fx:controller="lp.JavaFxClient.controllers.DenunciaController"
+      fx:id="pagina" spacing="16" styleClass="pagina">
 
     <padding>
         <Insets top="20" right="24" bottom="16" left="24"/>

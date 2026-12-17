@@ -7,7 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<HBox styleClass="login" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.upt.lp.achados.controller.LoginController">
+<HBox styleClass="login" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lp.JavaFxClient.controllers.LoginController">
     <children>
         <VBox alignment="CENTER_LEFT" minWidth="300" prefWidth="360" spacing="16" styleClass="login-marca">
             <Label styleClass="login-titulo" text="Objetos Perdidos" wrapText="true" />

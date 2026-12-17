@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="lp.javafxclient.controller.PublicarController" fx:id="painel" stylesheets="@estilos.css" spacing="12" prefWidth="465" alignment="CENTER_LEFT" style="-fx-padding: 24;">
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="lp.JavaFxClient.controllers.PublicarController" fx:id="painel" stylesheets="@estilos.css" spacing="12" prefWidth="465" alignment="CENTER_LEFT" style="-fx-padding: 24;">
     <Label text="Publicar anúncio" styleClass="titulo"/>
     <HBox spacing="9" alignment="CENTER_LEFT">
         <ComboBox fx:id="tipo" promptText="Tipo" prefWidth="165"/>

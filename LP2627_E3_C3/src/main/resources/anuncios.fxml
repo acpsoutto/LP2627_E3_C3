@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="lp.javafxclient.controller.AnunciosController" fx:id="painel" spacing="12" prefWidth="960" alignment="CENTER_LEFT" style="-fx-padding: 24;">
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="lp.JavaFxClient.controllers.AnunciosController" fx:id="painel" spacing="12" prefWidth="960" alignment="CENTER_LEFT" style="-fx-padding: 24;">
     <Label text="Anúncios" styleClass="titulo"/>
     <HBox spacing="9" alignment="CENTER_LEFT">
         <TextField fx:id="titulo" promptText="Título (mín. 3)" prefWidth="185"/>

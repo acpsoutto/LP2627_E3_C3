@@ -2,7 +2,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="lp.JavaFxClient.controllers.PrincipalController">
+            fx:controller="lp.JavaFxClient.controllers.PrincipalController" stylesheets="@estilos.css">
     <top>
         <HBox spacing="16" alignment="CENTER_LEFT" styleClass="cabecalho">
             <Label text="Achados e Perdidos" styleClass="marca"/>
@@ -11,7 +11,7 @@
                 <Label fx:id="identidade" styleClass="identidade"/>
                 <Label fx:id="tipoConta" styleClass="papel"/>
             </VBox>
-            <Button fx:id="sairBotao" text="Terminar sessão" styleClass="sair"/>
+            <Button fx:id="sairBotao" onAction="#onSair" text="Terminar sessão" styleClass="sair"/>
         </HBox>
     </top>
     <center>
